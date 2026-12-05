@@ -317,7 +317,8 @@ h1 {
 .band .row::before, .band + .row::before { display: none; }
 
 @media (prefers-color-scheme: dark) {
-  .band { background: #0e2a46; }
+  .band { background: #0d2640; }
+  .tiles li:nth-child(1) { --tile: #163452; }
 }
 
 /* Motion. All of it is gated on classes the inline head script sets, so without JS or with
