@@ -35,7 +35,7 @@
   }
 
   function play(el, frames, opts) {
-    opts.fill = "both";
+    if (!opts.fill) opts.fill = "both";
     var a = el.animate(frames, opts);
     anims.push(a);
     return a;
@@ -51,13 +51,30 @@
     if (done) return;
     var vw = window.innerWidth, vh = window.innerHeight;
     var mr = mono.getBoundingClientRect();
-    // On narrow screens the hero has no emblem: land on the header lockup's mark instead.
-    var mark = matchMedia("(max-width: 800px)").matches && d.querySelector(".masthead .l-mark");
-    var mTo = "none";
-    if (mark) {
-      var kr = mark.getBoundingClientRect();
-      mTo = placed(mr, kr.left, kr.top, kr.width);
+
+    // One entry per emblem path: bar, bar, chevron. Offsets are in the emblem's viewBox units.
+    var from = [[-70, 36], [-70, 36], [70, -36]];
+    if (pieces.length !== from.length) {
+      console.error("intro: expected " + from.length + " emblem paths, found " + pieces.length);
+      return end();
     }
+
+    // On narrow screens the hero has no emblem: land on the header lockup's mark, matching its height,
+    // and hand over to the lockup with a crossfade.
+    var narrow = matchMedia("(max-width: 800px)").matches;
+    var brand = d.querySelector(".masthead .brand");
+    var mTo = "none";
+    if (narrow) {
+      var mark = d.querySelector(".masthead .l-mark");
+      if (!mark || !brand) {
+        console.error("intro: header lockup mark not found");
+        return end();
+      }
+      var kr = mark.getBoundingClientRect(), s = kr.height / mr.height;
+      var x = kr.left + (kr.width - mr.width * s) / 2;
+      mTo = "translate(" + (x - mr.left) + "px," + (kr.top - mr.top) + "px) scale(" + s + ")";
+    }
+    var rise = narrow ? copy.filter(function (el) { return el !== brand; }) : copy;
 
     // Centered emblem, white on the navy curtain: the brand artwork itself.
     var mw = Math.min(vw * 0.42, vh * 0.34, 260), mh = mr.height * (mw / mr.width);
@@ -65,11 +82,10 @@
 
     var ease = "cubic-bezier(0.2, 0.7, 0.2, 1)";
     var fly = "cubic-bezier(0.75, 0, 0.2, 1)";
-    var HOLD = 1300, FLY = 850;
+    var HOLD = 1300, FLY = 850, FADE = 300;
 
     // 1. Assemble: the two bars slide in along their slope from the lower left, the chevron from the
-    // upper right, and they lock together. Offsets are in the emblem's viewBox units.
-    var from = [[-70, 36], [-70, 36], [70, -36]];
+    // upper right, and they lock together.
     play(mono, [{ opacity: 1, transform: mFrom }, { opacity: 1, transform: mFrom }], { duration: HOLD });
     pieces.forEach(function (p, i) {
       var t = "translate(" + from[i][0] + "px," + from[i][1] + "px)";
@@ -86,11 +102,17 @@
         { duration: FLY, easing: fly });
       play(curtain, [{ opacity: 1 }, { opacity: 0 }], { duration: 380, delay: SWAP, easing: "ease-out" });
       timers.push(setTimeout(function () { h.classList.remove("intro-ink"); }, SWAP));
-      copy.forEach(function (el, i) {
+      if (narrow) {
+        // In place over the lockup's mark: fade the emblem out as the lockup fades in, without moving it.
+        play(mono, [{ opacity: 1, transform: mTo }, { opacity: 0, transform: mTo }],
+          { duration: FADE, delay: FLY, easing: "ease-out", fill: "forwards" });
+        play(brand, [{ opacity: 0 }, { opacity: 1 }], { duration: FADE, delay: FLY, easing: "ease-out" });
+      }
+      rise.forEach(function (el, i) {
         play(el, [{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }],
           { duration: 700, delay: SWAP + 150 + i * 110, easing: ease });
       });
-      timers.push(setTimeout(end, SWAP + 150 + copy.length * 110 + 750));
+      timers.push(setTimeout(end, Math.max(SWAP + 150 + rise.length * 110 + 750, FLY + FADE)));
     }, HOLD));
   }
 

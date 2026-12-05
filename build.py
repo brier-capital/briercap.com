@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate the legal pages (privacy.html, terms.html, fraud.html) from their text below.
 
-The header wordmark, footer and security headers are copied from index.html, so every page stays
+The header lockup, footer and security headers are copied from index.html, so every page stays
 identical to the homepage. Run after editing the page text or the homepage footer:
 
     python3 build.py
@@ -21,7 +21,7 @@ def extract(pattern, what):
 
 
 CSP = extract(r'  <meta http-equiv="Content-Security-Policy"[^>]*>\n', "Content-Security-Policy meta")
-BRAND = extract(r'    <a class="brand".*?</a>\n', "header wordmark")
+BRAND = extract(r'    <a class="brand".*?</a>\n', "header lockup")
 FOOTER = extract(r'  <footer.*?</footer>\n', "footer")
 MAIL = '<a href="mailto:contact@briercap.com">contact@briercap.com</a>'
 
