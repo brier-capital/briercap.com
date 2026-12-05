@@ -51,6 +51,13 @@
     if (done) return;
     var vw = window.innerWidth, vh = window.innerHeight;
     var mr = mono.getBoundingClientRect();
+    // On narrow screens the hero has no emblem: land on the header lockup's mark instead.
+    var mark = matchMedia("(max-width: 800px)").matches && d.querySelector(".masthead .l-mark");
+    var mTo = "none";
+    if (mark) {
+      var kr = mark.getBoundingClientRect();
+      mTo = placed(mr, kr.left, kr.top, kr.width);
+    }
 
     // Centered emblem, white on the navy curtain: the brand artwork itself.
     var mw = Math.min(vw * 0.42, vh * 0.34, 260), mh = mr.height * (mw / mr.width);
@@ -75,7 +82,7 @@
     var SWAP = FLY * 0.7;
     timers.push(setTimeout(function () {
       if (done) return;
-      play(mono, [{ opacity: 1, transform: mFrom }, { opacity: 1, transform: "none" }],
+      play(mono, [{ opacity: 1, transform: mFrom }, { opacity: 1, transform: mTo }],
         { duration: FLY, easing: fly });
       play(curtain, [{ opacity: 1 }, { opacity: 0 }], { duration: 380, delay: SWAP, easing: "ease-out" });
       timers.push(setTimeout(function () { h.classList.remove("intro-ink"); }, SWAP));

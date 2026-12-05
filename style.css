@@ -291,7 +291,7 @@ h1 {
     padding-top: 1.5rem;
     padding-bottom: 4rem;
   }
-  .emblem { order: -1; width: 6.5rem; }
+  .emblem { display: none; }
   .lockup { height: 2.2rem; }
   .lede { font-size: 1.125rem; margin-top: 1.25rem; }
   .row { grid-template-columns: 1fr; row-gap: 1.25rem; padding-top: 2.5rem; padding-bottom: 3rem; }
@@ -360,6 +360,9 @@ h1 {
   animation: intro-failsafe-show 0.01s 4s forwards;
 }
 .intro-ink .hero .emblem path { fill: #faf9f5; }
+@media (max-width: 800px) {
+  .intro .hero .emblem { display: block; position: absolute; top: 0; left: 0; width: 6.5rem; }
+}
 .intro .emblem path { transition-duration: 0.38s; }
 
 @keyframes intro-failsafe { to { visibility: hidden; opacity: 0; } }
