@@ -141,8 +141,8 @@ def render(fname, title, desc, h1, date, sections):
 {CSP}  <title>{title} · Brier Capital</title>
   <link rel="canonical" href="https://briercap.com/{fname}">
   <meta name="description" content="{desc}">
-  <meta name="theme-color" content="#f5f5f2" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0c1624" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#faf9f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#081a2d" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preload" href="assets/fonts/albert-sans-latin.woff2" as="font" type="font/woff2" crossorigin>

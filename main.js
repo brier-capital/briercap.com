@@ -17,11 +17,9 @@
   if (!h.classList.contains("intro")) return;
 
   var curtain = d.querySelector(".curtain");
-  var mono = d.querySelector(".hero .monogram");
-  var word = d.querySelector(".masthead .wordmark");
-  var gold = mono.querySelector(".m-gold");
-  var ink = mono.querySelector(".m-navy");
-  var copy = [].slice.call(d.querySelectorAll(".hero .copy, .nav"));
+  var mono = d.querySelector(".hero .emblem");
+  var pieces = [].slice.call(mono.querySelectorAll("path"));
+  var copy = [].slice.call(d.querySelectorAll(".masthead .brand, .nav, .hero .copy"));
   var anims = [], timers = [], done = false;
 
   function end() {
@@ -52,41 +50,32 @@
   function run() {
     if (done) return;
     var vw = window.innerWidth, vh = window.innerHeight;
-    var mr = mono.getBoundingClientRect(), wr = word.getBoundingClientRect();
+    var mr = mono.getBoundingClientRect();
 
-    // Centered lockup: monogram over wordmark.
-    var mw = Math.min(vw * 0.36, vh * 0.32, 250), mh = mr.height * (mw / mr.width);
-    var ww = Math.min(vw * 0.66, 360), wh = wr.height * (ww / wr.width);
-    var gap = Math.max(26, mh * 0.2);
-    var top = (vh - (mh + gap + wh)) / 2 - vh * 0.03;
-    // Stack the lockup in the order the pieces end up in, so they never cross in flight: on narrow
-    // screens the wordmark lands directly above the monogram.
-    var stacked = wr.left < mr.right && mr.left < wr.right;
-    var mFrom = placed(mr, (vw - mw) / 2, stacked ? top + wh + gap : top, mw);
-    var wFrom = placed(wr, (vw - ww) / 2, stacked ? top : top + mh + gap, ww);
+    // Centered emblem, white on the navy curtain: the brand artwork itself.
+    var mw = Math.min(vw * 0.42, vh * 0.34, 260), mh = mr.height * (mw / mr.width);
+    var mFrom = placed(mr, (vw - mw) / 2, (vh - mh) / 2 - vh * 0.02, mw);
 
     var ease = "cubic-bezier(0.2, 0.7, 0.2, 1)";
     var fly = "cubic-bezier(0.75, 0, 0.2, 1)";
-    var HOLD = 1350, FLY = 850;
+    var HOLD = 1300, FLY = 850;
 
-    // 1. Assemble: navy strokes rise in, gold wipes up from the base, wordmark wipes left to right.
+    // 1. Assemble: the two bars slide in along their slope from the lower left, the chevron from the
+    // upper right, and they lock together. Offsets are in the emblem's viewBox units.
+    var from = [[-70, 36], [-70, 36], [70, -36]];
     play(mono, [{ opacity: 1, transform: mFrom }, { opacity: 1, transform: mFrom }], { duration: HOLD });
-    // Opacity and clip-path only on the groups: a CSS transform would replace their SVG transform attribute.
-    play(ink, [{ opacity: 0 }, { opacity: 1 }], { duration: 650, easing: ease });
-    play(gold, [{ clipPath: "inset(100% 0 0 0)" }, { clipPath: "inset(0 0 0 0)" }],
-      { duration: 800, delay: 250, easing: ease });
-    play(word, [{ opacity: 1, transform: wFrom, clipPath: "inset(0 100% 0 0)" },
-                { opacity: 1, transform: wFrom, clipPath: "inset(0 0 0 0)" }],
-      { duration: 700, delay: 450, easing: ease });
+    pieces.forEach(function (p, i) {
+      var t = "translate(" + from[i][0] + "px," + from[i][1] + "px)";
+      play(p, [{ opacity: 0, transform: t }, { opacity: 1, transform: "none" }],
+        { duration: 750, delay: 100 + i * 110, easing: ease });
+    });
 
-    // 2. Fly: each piece travels to its place on the navy, then the curtain and the ink swap quickly
-    // together as they land. A slow crossfade passes through a point where logo and ground match.
+    // 2. Fly: the emblem travels to its place, then the curtain and the ink swap quickly together as it
+    // lands. A slow crossfade passes through a point where emblem and ground match.
     var SWAP = FLY * 0.7;
     timers.push(setTimeout(function () {
       if (done) return;
       play(mono, [{ opacity: 1, transform: mFrom }, { opacity: 1, transform: "none" }],
-        { duration: FLY, easing: fly });
-      play(word, [{ opacity: 1, transform: wFrom }, { opacity: 1, transform: "none" }],
         { duration: FLY, easing: fly });
       play(curtain, [{ opacity: 1 }, { opacity: 0 }], { duration: 380, delay: SWAP, easing: "ease-out" });
       timers.push(setTimeout(function () { h.classList.remove("intro-ink"); }, SWAP));
